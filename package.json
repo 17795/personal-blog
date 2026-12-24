@@ -1,0 +1,25 @@
+{
+  "name": "personal-blog",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.4"
+  },
+  "scripts": {
+    "setup": "node builder/setup.ts",
+    "dev": "node builder/main.ts dev",
+    "build": "node builder/main.ts build",
+    "start": "node builder/main.ts schedule",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/node": "^24.19.5",
+    "adm-zip": "^0.6.1",
+    "croner": "^11.2.0",
+    "lxgw-wenkai-webfont": "1.7.0",
+    "tar": "^8.2.0",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

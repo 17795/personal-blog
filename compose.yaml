@@ -1,0 +1,14 @@
+services:
+  builder:
+    build: .
+    image: ${BLOG_IMAGE:-personal-blog:local}
+    environment:
+      NOTES_REPO: ${NOTES_REPO:?Set NOTES_REPO to owner/repo}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:?Set GITHUB_TOKEN for read access to releases}
+      NOTES_RELEASE: ${NOTES_RELEASE:-latest}
+      CRON: "${CRON:-0 4 * * *}"
+      TZ: ${TZ:-Asia/Shanghai}
+    restart: unless-stopped
+    volumes:
+      - ${BLOG_SITE:-./site}:/app/site:ro
+      - ${BLOG_OUTPUT:-./.local/public}:/output
