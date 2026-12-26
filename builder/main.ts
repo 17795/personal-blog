@@ -1,10 +1,10 @@
 import { existsSync, watch } from 'node:fs'
-import { access, cp, mkdir, mkdtempDisposable, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtempDisposable, readFile, readdir, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { Cron } from 'croner'
 import { extractRelease, releaseInfo } from './notes.ts'
-import { cli, configure, quartz, siteDir } from './quartz.ts'
+import { cli, configure, quartz } from './quartz.ts'
 
 const [, , mode, input] = process.argv
 const scheduled = mode === 'schedule'
@@ -16,7 +16,7 @@ let lastReleaseId: number | undefined
 async function renderHome(path: string, site: Awaited<ReturnType<typeof configure>>) {
   const template = await readFile('website/index.md', 'utf8')
   const quotes: { text: string, author: string, source: string }[] =
-    JSON.parse(await readFile(`${siteDir}/quotes.json`, 'utf8'))
+    JSON.parse(await readFile(`${site.siteDir}/quotes.json`, 'utf8'))
   const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
   const items = quotes.map(({ text, author, source }, i) => {
     const quote = /\p{Script=Han}/u.test(text) ? `「${text}」` : `“${text}”`
@@ -35,24 +35,28 @@ async function build() {
     console.log('Release unchanged, skipping download and build')
     return
   }
-  const settings = await configure()
   // Quartz skips source files under Git-ignored directories such as .local/.
   await using temp = await mkdtempDisposable(join(tmpdir(), 'blog-notes-'))
-  const source = temp.path
+  const source = join(temp.path, 'notes')
+  const siteDir = join(release ? temp.path : localNotes, 'site')
+  await mkdir(source)
   if (release) {
     await extractRelease(release, source)
+    // Keep the reserved directory outside Quartz's content and asset scans.
+    await rename(join(source, 'site'), siteDir)
   } else {
     if (localNotes === output || localNotes.startsWith(output + sep) || output.startsWith(localNotes + sep)) {
       throw Error('Use separate notes and output directories')
     }
-    await cp(localNotes, source, { recursive: true })
+    await cp(localNotes, source, { recursive: true, filter: path => path !== siteDir })
   }
+  const settings = await configure(siteDir)
   const home = `${source}/index.md`
   if (!existsSync(home)) await renderHome(home, settings)
   const dir = source.split(sep).join('/')
   if (preview) {
     const watchers = ['website', siteDir].map(dir => watch(dir, () => {
-      configure().then(config => !existsSync(join(localNotes, 'index.md')) ? renderHome(home, config) : undefined).catch(console.error)
+      configure(siteDir).then(config => !existsSync(join(localNotes, 'index.md')) ? renderHome(home, config) : undefined).catch(console.error)
     }))
     // In a Git checkout Quartz ignores incremental changes under .local/.
     // Trigger its config watcher once after a batch of edits.
@@ -61,7 +65,7 @@ async function build() {
       const from = join(localNotes, file)
       const to = join(source, file)
       if (existsSync(from)) await cp(from, to, { recursive: true })
-      else if (file === 'index.md') await renderHome(home, await configure())
+      else if (file === 'index.md') await renderHome(home, await configure(siteDir))
       else await rm(to, { recursive: true, force: true })
       clearTimeout(refresh)
       refresh = setTimeout(() => {
@@ -70,7 +74,7 @@ async function build() {
       }, 200)
     }
     watchers.push(watch(localNotes, { recursive: true }, (_, file) => {
-      if (file) syncNote(file).catch(console.error)
+      if (file && file !== 'site' && !file.startsWith('site' + sep)) syncNote(file).catch(console.error)
     }))
     try { await cli('build', '-d', dir, '--serve') } finally { watchers.forEach(w => w.close()) }
     return

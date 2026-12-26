@@ -4,7 +4,6 @@ import { resolve } from 'node:path'
 import { parse, stringify } from 'yaml'
 
 export const quartz = resolve('.local/quartz')
-export const siteDir = resolve('site')
 
 async function installFonts() {
   const source = resolve('node_modules/lxgw-wenkai-webfont')
@@ -30,7 +29,7 @@ async function installFonts() {
 
 let fonts: Promise<void> | undefined
 
-export async function configure() {
+export async function configure(siteDir: string) {
   const site = parse(await readFile(`${siteDir}/config.yaml`, 'utf8'))
   const { pageTitle, baseUrl, footer = '', ignorePatterns = [], hiddenTags = [], illustrationAlt = '' } = site
   if (![pageTitle, baseUrl].every(s => typeof s === 'string' && s.trim()) ||
@@ -47,7 +46,7 @@ export async function configure() {
   await copyFile('website/quartz.ts', `${quartz}/quartz.ts`)
   await copyFile('website/home.js', `${quartz}/quartz/static/home.js`)
   await copyFile(`${siteDir}/illustration.svg`, `${quartz}/quartz/static/moon.svg`)
-  return { illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
+  return { siteDir, illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
 }
 
 export function run(args: string[]) {

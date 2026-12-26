@@ -1,7 +1,9 @@
 services:
   builder:
+    container_name: personal-blog
     build: .
     image: ${BLOG_IMAGE:-personal-blog:local}
+    network_mode: bridge
     environment:
       NOTES_REPO: ${NOTES_REPO:?Set NOTES_REPO to owner/repo}
       GITHUB_TOKEN: ${GITHUB_TOKEN:?Set GITHUB_TOKEN for read access to releases}
@@ -10,5 +12,4 @@ services:
       TZ: ${TZ:-Asia/Shanghai}
     restart: unless-stopped
     volumes:
-      - ${BLOG_SITE:-./site}:/app/site:ro
       - ${BLOG_OUTPUT:-./.local/public}:/output
