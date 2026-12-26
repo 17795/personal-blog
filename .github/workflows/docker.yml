@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: builder-image
+  cancel-in-progress: false
 permissions:
   contents: read
   packages: write
@@ -28,3 +31,12 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+      - name: Keep the five latest GHCR images
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: ${{ github.event.repository.name }}
+          # Excluded images are counted separately: latest plus four previous builds.
+          exclude-tags: latest
+          keep-n-tagged: 4
+          delete-untagged: true
+          validate: true
