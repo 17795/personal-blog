@@ -94,7 +94,7 @@ plugins:
   - source: "@quartz-themes/core"
     enabled: true
     options:
-      theme: Typomagical
+      theme: ./Typomagical/theme.css
       themeFonts: false
       mode: both
   - source: "@quartz-community/explicit-publish"

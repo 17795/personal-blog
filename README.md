@@ -4,7 +4,7 @@
 
 1. 安装 Node.js 24.4 或更高版本，在项目根目录运行 `npm ci` 和 `npm run setup`。
 2. 将准备好的 Markdown 笔记和附件放入 `.local/notes/`，保留目录结构。
-3. 在 `.local/notes/site/` 下放入 `config.yaml`、`quotes.json` 和 `illustration.svg`。首次配置可复制 `site.example/` 到该目录，填写站名和域名后运行以下命令。
+3. 在 `.local/notes/site/` 下放入 `config.yaml`、`quotes.json` 和 `illustration.svg`。可选的 `icon.png` 用作浏览器标签页图标，建议使用正方形 PNG。首次配置可复制 `site.example/` 到该目录，填写站名和域名后运行以下命令。
 
 ```sh
 npm run build
@@ -16,7 +16,7 @@ npm run build
 
 ## 使用容器
 
-1. 准备 `compose.yaml`。将上述三个文件放入 `content.zip` 根目录的 `site/`，与公开笔记一起发布。构建时会将 `site/` 移出文章和附件目录。
+1. 准备 `compose.yaml`。将上述站点文件放入 `content.zip` 根目录的 `site/`，与公开笔记一起发布。构建时会将 `site/` 移出文章和附件目录。
 2. 确认笔记仓库的 Release 包含 `content.zip` 和 `content.zip.sha256`，准备有该仓库 Contents 只读权限的 GitHub Token。
 3. 在该目录打开 Bash，替换下方的镜像地址、笔记仓库和输出路径。**每次发布都会清空 `BLOG_OUTPUT`，请使用专用目录。**
 

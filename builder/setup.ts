@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { extract } from 'tar'
 import { cli, quartz, run } from './quartz.ts'
 
@@ -23,6 +24,16 @@ try {
   console.warn('Retrying npm ci with a single connection')
   await run([...install, '--maxsockets=1'])
 }
-// Image builds only need the shared plugin list. Site files are mounted at runtime.
+// Bundle the theme during setup so Quartz never needs the theme registry at runtime.
+const theme = await fetch('https://raw.githubusercontent.com/hungsu/typomagical-obsidian/3.2.5/theme.css')
+if (!theme.ok) throw Error(`Typomagical download: HTTP ${theme.status}`)
+const css = new Uint8Array(await theme.arrayBuffer())
+if (createHash('sha256').update(css).digest('hex') !== 'ff021e6f9f81cf9c8f5486a20a8ebb6f7ab47ffdb21de11b77e8d6bb0a019ef4') {
+  throw Error('Typomagical checksum mismatch')
+}
+await mkdir(`${quartz}/Typomagical`, { recursive: true })
+await writeFile(`${quartz}/Typomagical/theme.css`, css)
+await copyFile(`${quartz}/quartz/static/icon.png`, `${quartz}/default-icon.png`)
+
 await copyFile('website/quartz.config.yaml', `${quartz}/quartz.config.yaml`)
 await cli('plugin', 'install')

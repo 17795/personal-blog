@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { copyFile, cp, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { parse, stringify } from 'yaml'
@@ -32,8 +33,9 @@ let fonts: Promise<void> | undefined
 export async function configure(siteDir: string) {
   const site = parse(await readFile(`${siteDir}/config.yaml`, 'utf8'))
   const { pageTitle, baseUrl, footer = '', ignorePatterns = [], hiddenTags = [], illustrationAlt = '' } = site
-  if (![pageTitle, baseUrl].every(s => typeof s === 'string' && s.trim()) ||
-      ![footer, illustrationAlt].every(s => typeof s === 'string') ||
+  const { homeTitle = pageTitle, homeDescription = '' } = site
+  if (![pageTitle, baseUrl, homeTitle].every(s => typeof s === 'string' && s.trim()) ||
+      ![footer, illustrationAlt, homeDescription].every(s => typeof s === 'string') ||
       ![ignorePatterns, hiddenTags].every(a => Array.isArray(a) && a.every(s => typeof s === 'string'))) {
     throw Error('Invalid site/config.yaml, see site.example/config.yaml')
   }
@@ -46,7 +48,10 @@ export async function configure(siteDir: string) {
   await copyFile('website/quartz.ts', `${quartz}/quartz.ts`)
   await copyFile('website/home.js', `${quartz}/quartz/static/home.js`)
   await copyFile(`${siteDir}/illustration.svg`, `${quartz}/quartz/static/moon.svg`)
-  return { siteDir, illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
+  const icon = `${siteDir}/icon.png`
+  await copyFile(existsSync(icon) ? icon : `${quartz}/default-icon.png`, `${quartz}/quartz/static/icon.png`)
+  const home = { title: homeTitle.trim(), description: homeDescription.trim() || undefined }
+  return { siteDir, home, illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
 }
 
 export function run(args: string[]) {

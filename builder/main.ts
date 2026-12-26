@@ -3,6 +3,7 @@ import { access, cp, mkdir, mkdtempDisposable, readFile, readdir, rename, rm, ut
 import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { Cron } from 'croner'
+import { stringify } from 'yaml'
 import { extractRelease, releaseInfo } from './notes.ts'
 import { cli, configure, quartz } from './quartz.ts'
 
@@ -23,10 +24,11 @@ async function renderHome(path: string, site: Awaited<ReturnType<typeof configur
     return `<div${i ? ' hidden' : ''}><span tabindex="0" aria-describedby="source-${i}">${escape(quote)}</span>` +
       `<cite id="source-${i}" role="tooltip">${escape(author)}《${escape(source)}》</cite></div>`
   })
-  await writeFile(path, template
+  const body = template
     .replace('{{hiddenTags}}', () => escape(JSON.stringify(site.hiddenTags)))
     .replace('{{illustrationAlt}}', () => escape(site.illustrationAlt))
-    .replace('<!-- quotes -->', () => items.join('\n')))
+    .replace('<!-- quotes -->', () => items.join('\n'))
+  await writeFile(path, `---\n${stringify(site.home)}---\n\n${body}`)
 }
 
 async function build() {
