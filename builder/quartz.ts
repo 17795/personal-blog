@@ -33,7 +33,15 @@ let fonts: Promise<void> | undefined
 export async function configure(siteDir: string) {
   const site = parse(await readFile(`${siteDir}/config.yaml`, 'utf8'))
   const { pageTitle, baseUrl, footer = '', ignorePatterns = [], hiddenTags = [], illustrationAlt = '' } = site
-  const { homeTitle = pageTitle, homeDescription = '' } = site
+  const { homeTitle = pageTitle, homeDescription = '', illustrationLink } = site
+  if (illustrationLink != null) {
+    const { url, label, x, y } = illustrationLink
+    if (typeof url !== 'string' || !URL.canParse(url) || new URL(url).protocol !== 'https:' ||
+        typeof label !== 'string' || !label.trim() ||
+        ![x, y].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
+      throw Error('Invalid illustrationLink in site/config.yaml')
+    }
+  }
   if (![pageTitle, baseUrl, homeTitle].every(s => typeof s === 'string' && s.trim()) ||
       ![footer, illustrationAlt, homeDescription].every(s => typeof s === 'string') ||
       ![ignorePatterns, hiddenTags].every(a => Array.isArray(a) && a.every(s => typeof s === 'string'))) {
@@ -47,11 +55,12 @@ export async function configure(siteDir: string) {
   await copyFile('website/custom.scss', `${quartz}/quartz/styles/custom.scss`)
   await copyFile('website/quartz.ts', `${quartz}/quartz.ts`)
   await copyFile('website/home.js', `${quartz}/quartz/static/home.js`)
+  await copyFile('website/drawers.js', `${quartz}/quartz/static/drawers.js`)
   await copyFile(`${siteDir}/illustration.svg`, `${quartz}/quartz/static/moon.svg`)
   const icon = `${siteDir}/icon.png`
   await copyFile(existsSync(icon) ? icon : `${quartz}/default-icon.png`, `${quartz}/quartz/static/icon.png`)
   const home = { title: homeTitle.trim(), description: homeDescription.trim() || undefined }
-  return { siteDir, home, illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
+  return { siteDir, home, illustrationLink, illustrationAlt: String(illustrationAlt), hiddenTags: hiddenTags as string[] }
 }
 
 export function run(args: string[]) {

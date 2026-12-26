@@ -84,11 +84,25 @@ body[data-slug="index"] {
     @media (max-width: 1200px) { min-height: 70svh; }
   }
   .moon-scene {
+    position: relative;
     display: block;
     width: min(100%, 43rem);
     aspect-ratio: 720 / 332;
     height: auto;
     margin: 0 auto .75rem;
+    > img { display: block; width: 100%; height: auto; margin: 0; }
+    a.scene-link {
+      position: absolute;
+      translate: -50% -50%;
+      width: max(44px, 6.5%);
+      height: max(44px, 21%);
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      &::before, &::after, > svg { display: none; }
+      &:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+    }
   }
   button.next-verse {
     margin-top: .5rem;
@@ -147,6 +161,52 @@ body[data-slug="index"] {
     > div:not(.dismissed) span:focus + cite { visibility: visible; }
     @media (hover: hover) {
       > div:not(.dismissed) :is(span:hover + cite, cite:hover) { visibility: visible; }
+    }
+  }
+}
+
+.open-related { display: none; }
+
+@media (max-width: 1200px) {
+  html:has(.site-drawer[open]) { overflow: hidden; }
+  #quartz-body {
+    .sidebar.left, .sidebar.right { opacity: 1; }
+    .sidebar.left :has(> .readermode),
+    > .sidebar.right { display: none; }
+
+    .open-related {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--darkgray);
+      cursor: pointer;
+    }
+    .site-drawer {
+      box-sizing: border-box;
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 4rem 1rem 2rem;
+      border: 0;
+      color: var(--darkgray);
+      background: var(--light);
+      overscroll-behavior: contain;
+      &::backdrop { background: transparent; }
+      > button { position: absolute; top: 1rem; right: 1rem; }
+      .sidebar.right {
+        flex-flow: column nowrap;
+        margin: 0;
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        > * { flex: none; max-height: none; }
+      }
     }
   }
 }

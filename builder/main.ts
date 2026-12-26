@@ -24,7 +24,12 @@ async function renderHome(path: string, site: Awaited<ReturnType<typeof configur
     return `<div${i ? ' hidden' : ''}><span tabindex="0" aria-describedby="source-${i}">${escape(quote)}</span>` +
       `<cite id="source-${i}" role="tooltip">${escape(author)}《${escape(source)}》</cite></div>`
   })
+  const link = site.illustrationLink
+  const hotspot = link
+    ? `<a class="scene-link" href="${escape(link.url)}" aria-label="${escape(link.label)}" rel="nofollow noreferrer" style="left:${link.x}%;top:${link.y}%"></a>`
+    : ''
   const body = template
+    .replace('<!-- illustration-link -->', () => hotspot)
     .replace('{{hiddenTags}}', () => escape(JSON.stringify(site.hiddenTags)))
     .replace('{{illustrationAlt}}', () => escape(site.illustrationAlt))
     .replace('<!-- quotes -->', () => items.join('\n'))

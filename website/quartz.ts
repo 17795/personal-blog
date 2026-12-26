@@ -33,10 +33,10 @@ config.plugins.transformers.push({
 })
 // Register once, including when the visitor first lands on an article.
 config.plugins.transformers.push({
-  name: 'HomeQuote',
-  externalResources: () => ({ js: [{
-    src: '/static/home.js', contentType: 'external', loadTime: 'afterDOMReady', spaPreserve: true,
-  }] }),
+  name: 'SiteScripts',
+  externalResources: () => ({ js: ['home', 'drawers'].map(name => ({
+    src: `/static/${name}.js`, contentType: 'external' as const, loadTime: 'afterDOMReady' as const, spaPreserve: true,
+  })) }),
 })
 export default config
 export const layout = await loadQuartzLayout()
